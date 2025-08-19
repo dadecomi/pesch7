@@ -1,0 +1,445 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Giro Pescheria v7 (Firebase)</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#007acc">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/emailjs-com@3/dist/email.min.js"></script>
+<script defer src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js"></script>
+<script defer src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js"></script>
+<script defer src="firebase-config.js"></script>
+<style>
+:root{--bg:#f7fafc;--primary:#007acc;--muted:#6b7280;--card:#fff;--text:#111827;--ok:#22c55e;--sas:#f59e0b;--danger:#ef4444}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,Segoe UI,Roboto,Ubuntu,Cantarell,Noto Sans,sans-serif}
+header{position:sticky;top:0;z-index:5;background:linear-gradient(90deg,var(--primary),#3b82f6);color:#fff;padding:10px 14px;display:flex;align-items:center;justify-content:space-between}
+header h1{margin:0;font-size:20px}
+.container{padding:12px;max-width:1100px;margin:0 auto 110px}
+.card{background:var(--card);border-radius:16px;padding:14px;margin:10px 0;box-shadow:0 6px 20px rgba(0,0,0,.06)}
+.btn{font-size:20px;padding:14px;border:0;border-radius:14px;width:100%;margin:6px 0;color:#fff;cursor:pointer}
+.btn:active{transform:scale(.98)}
+.btn-primary{background:var(--primary)} .btn-ok{background:var(--ok)} .btn-sas{background:var(--sas)}
+.btn-dark{background:#111827} .btn-danger{background:var(--danger)}
+.grid{display:grid;gap:8px;grid-template-columns:repeat(2,1fr)}
+.row{display:flex;gap:8px} .row>*{flex:1}
+input,select,textarea{width:100%;font-size:18px;padding:10px;border-radius:12px;border:2px solid #e5e7eb}
+textarea{min-height:70px}
+.muted{color:var(--muted)} .hidden{display:none!important} .product-name{font-size:20px;font-weight:700}
+nav.bottom{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid #e5e7eb;display:grid;grid-template-columns:repeat(6,1fr);gap:8px;padding:8px;z-index:10}
+nav.bottom button{font-size:14px;padding:10px 4px;border:0;background:#f3f4f6;border-radius:10px}
+.badge{background:#111827;color:#fff;border-radius:8px;padding:4px 8px;font-size:12px}
+.toast{position:fixed;top:12px;right:12px;background:#111827;color:#fff;padding:12px 16px;border-radius:10px;z-index:50;box-shadow:0 10px 20px rgba(0,0,0,.2)}
+.calc{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.calc button{padding:14px;font-size:22px;border-radius:12px;border:0;background:#e5e7eb}
+table{width:100%;border-collapse:collapse;font-size:16px}
+th,td{border-bottom:1px solid #e5e7eb;padding:8px 6px;text-align:left}
+.pill{background:#e5efff;color:#1e3a8a;border-radius:9999px;padding:4px 8px;font-size:12px}
+.switch{position:relative;width:54px;height:30px;background:#e5e7eb;border-radius:9999px;cursor:pointer}
+.switch:after{content:'';position:absolute;top:3px;left:3px;width:24px;height:24px;background:#fff;border-radius:9999px;box-shadow:0 1px 4px rgba(0,0,0,.2);transition:all .2s}
+.switch.active{background:#22c55e}
+.switch.active:after{left:27px}
+/* modal */
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.35);display:flex;align-items:center;justify-content:center;z-index:60}
+.modal .box{background:#fff;border-radius:16px;padding:14px;width:min(520px,96vw);max-height:90vh;overflow:auto}
+small.help{color:#475569}
+</style>
+</head>
+<body>
+<header>
+  <h1>Giro Pescheria</h1>
+  <div><span class="badge" id="sessionBadge">nessun giro</span></div>
+</header>
+
+<div class="container">
+  <!-- HOME -->
+  <section id="home">
+    <div class="card">
+      <div class="grid">
+        <button class="btn btn-primary" id="btnNew">➕ Nuovo giro</button>
+        <button class="btn btn-primary" id="btnContinue">▶️ Riprendi ultimo</button>
+      </div>
+      <div class="grid">
+        <button class="btn btn-dark" id="btnSessions">🗂️ Storico giri (cloud)</button>
+        <button class="btn btn-dark" id="btnAssort">📦 Assortimento (cloud)</button>
+      </div>
+      <div class="row">
+        <div>
+          <div class="muted">Cerca prodotto</div>
+          <input id="search" placeholder="Nome, codice o barcode...">
+        </div>
+        <div>
+          <div class="muted">Filtro famiglia</div>
+          <select id="famFilter"><option value="">Tutte</option></select>
+        </div>
+      </div>
+      <div style="margin-top:8px" class="row">
+        <div>
+          <div class="muted">ID Azienda/Negozio</div>
+          <input id="orgId" placeholder="es. DAC">
+        </div>
+        <div>
+          <div class="muted">Azioni</div>
+          <button class="btn btn-primary" id="saveOrg">💾 Salva ID</button>
+        </div>
+      </div>
+      <small class="help">L'ID serve per separare i dati sul cloud. Usa lo stesso ID su tutti i dispositivi.</small>
+    </div>
+
+    <div class="card">
+      <h3>Prodotti attivi</h3>
+      <div id="productList"></div>
+    </div>
+  </section>
+
+  <!-- GIRO -->
+  <section id="giro" class="hidden">
+    <div class="card">
+      <div class="row" style="align-items:center">
+        <div class="product-name" id="pName">Prodotto</div>
+        <div style="text-align:right"><span class="muted">UM</span> <span id="pUM" class="badge">kg</span></div>
+      </div>
+      <div class="muted" id="pTipo"></div>
+      <div class="row">
+        <div>
+          <div class="muted">Quantità</div>
+          <input id="qty" type="number" min="0" step="0.01" value="0">
+        </div>
+        <div>
+          <div class="muted">UM (libero)</div>
+          <input id="um" placeholder="kg / pz...">
+        </div>
+      </div>
+      <div class="row">
+        <button class="btn btn-ok" id="btnNormal">✅ Quantità normale</button>
+        <button class="btn btn-sas">⏳ Scadenza SAS</button>
+      </div>
+      <div id="sasBlock" class="hidden">
+        <div class="muted">Data scadenza SAS</div>
+        <input type="date" id="sasDate">
+      </div>
+      <div style="margin-top:6px">
+        <div class="muted">Note (opzionali)</div>
+        <textarea id="notes" placeholder="Note..."></textarea>
+      </div>
+      <div class="row" style="margin-top:6px">
+        <button class="btn btn-primary" id="btnPrev">⬅️ Indietro</button>
+        <button class="btn btn-primary" id="btnSave">💾 Salva movimento</button>
+        <button class="btn btn-primary" id="btnNext">Avanti ➡️</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>Movimenti del prodotto (giro corrente)</h3>
+      <div id="movList"></div>
+    </div>
+
+    <div class="card">
+      <h3>Calcolatrice</h3>
+      <input id="calcDisplay" readonly value="0" style="font-size:26px;text-align:right;padding:12px;margin-bottom:10px">
+      <div class="calc">
+        <button data-k="7">7</button><button data-k="8">8</button><button data-k="9">9</button><button data-k="del">DEL</button>
+        <button data-k="4">4</button><button data-k="5">5</button><button data-k="6">6</button><button data-k="+">+</button>
+        <button data-k="1">1</button><button data-k="2">2</button><button data-k="3">3</button><button data-k="-">-</button>
+        <button data-k="0">0</button><button data-k=".">.</button><button data-k="=">=</button><button data-k="C">C</button>
+      </div>
+      <div class="row" style="margin-top:8px">
+        <button class="btn btn-dark" id="btnSendToQty">↘️ Usa risultato in Quantità</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- RIEPILOGO -->
+  <section id="riepilogo" class="hidden">
+    <div class="card">
+      <h3>Riepilogo giro corrente</h3>
+      <div id="summaryStats" class="muted"></div>
+    </div>
+    <div class="card">
+      <h3>Per prodotto</h3>
+      <div id="summaryTable"></div>
+    </div>
+  </section>
+
+  <!-- STORICO -->
+  <section id="storico" class="hidden">
+    <div class="card">
+      <h3>Storico giri (cloud)</h3>
+      <div id="sessionList"></div>
+    </div>
+  </section>
+
+  <!-- ASSORTIMENTO -->
+  <section id="assort" class="hidden">
+    <div class="card">
+      <h3>Gestione assortimento (cloud)</h3>
+      <div class="row">
+        <input id="assSearch" placeholder="Cerca per nome/codice">
+        <select id="assFam"><option value="">Tutte le famiglie</option></select>
+      </div>
+      <div class="row" style="margin-top:8px">
+        <button class="btn btn-primary" id="btnSeed">📥 Importa da products.json (se vuoto)</button>
+      </div>
+      <div id="assTable"></div>
+    </div>
+    <div class="card">
+      <h3>Nuovo prodotto</h3>
+      <div class="row">
+        <input id="npName" placeholder="Nome prodotto">
+        <input id="npUM" value="kg" placeholder="UM">
+      </div>
+      <div class="row">
+        <input id="npCode" placeholder="Cod. articolo (opzionale)">
+        <input id="npBarcode" placeholder="Barcode (opzionale)">
+      </div>
+      <div class="row">
+        <input id="npTipo" placeholder="Famiglia (es. Allevamento)">
+        <button class="btn btn-primary" id="npSave">➕ Aggiungi</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- EXPORT -->
+  <section id="export" class="hidden">
+    <div class="card">
+      <h3>Esporta / Condividi</h3>
+      <div class="grid">
+        <button class="btn btn-primary" id="btnXLSX">📄 Excel (.xlsx)</button>
+        <button class="btn" id="btnShare" style="background:#334155;color:#fff">🤝 Condividi</button>
+      </div>
+    </div>
+    <div class="card">
+      <h3>Invia via email (opzionale)</h3>
+      <div class="grid">
+        <div>
+          <div class="muted">Email destinatario</div>
+          <input id="emailTo" type="email" placeholder="es. controllo@azienda.it">
+        </div>
+        <div>
+          <div class="muted">Tuo nome o reparto</div>
+          <input id="emailFromName" placeholder="Pescheria">
+        </div>
+      </div>
+      <details>
+        <summary>⚙️ Config EmailJS (una volta sola)</summary>
+        <div class="grid">
+          <input id="emailjsUser" placeholder="Public Key">
+          <input id="emailjsService" placeholder="Service ID">
+          <input id="emailjsTemplate" placeholder="Template ID">
+        </div>
+      </details>
+      <div class="row" style="margin-top:6px">
+        <button class="btn btn-primary" id="btnSendEmail">📧 Invia Excel</button>
+      </div>
+    </div>
+  </section>
+</div>
+
+<nav class="bottom">
+  <button data-tab="home">🏠 Home</button>
+  <button data-tab="giro">📝 Giro</button>
+  <button data-tab="riepilogo">📊 Riepilogo</button>
+  <button data-tab="storico">🗂️ Storico</button>
+  <button data-tab="assort">📦 Assortimento</button>
+  <button data-tab="export">⬇️ Export</button>
+</nav>
+
+<div id="toast" class="toast hidden">Salvato</div>
+
+<!-- Modal edit movimento -->
+<div id="modal" class="modal hidden">
+  <div class="box">
+    <h3>Modifica movimento</h3>
+    <div class="row"><label style="flex:1"><input type="radio" name="mtype" value="NORMAL"> Normale</label><label style="flex:1"><input type="radio" name="mtype" value="SAS"> SAS</label></div>
+    <div class="row">
+      <div><div class="muted">Quantità</div><input id="m_qty" type="number" step="0.01"></div>
+      <div><div class="muted">UM</div><input id="m_um"></div>
+    </div>
+    <div id="m_sas_wrap" class="hidden"><div class="muted">Data SAS</div><input id="m_sasDate" type="date"></div>
+    <div style="margin-top:6px"><div class="muted">Note</div><textarea id="m_notes"></textarea></div>
+    <div class="row" style="margin-top:6px">
+      <button class="btn btn-danger" id="m_delete">🗑️ Elimina</button>
+      <button class="btn btn-primary" id="m_save">💾 Salva</button>
+    </div>
+    <button class="btn" id="m_close" style="background:#e5e7eb;color:#111">Chiudi</button>
+  </div>
+</div>
+
+<script>
+if('serviceWorker' in navigator){ addEventListener('load', () => navigator.serviceWorker.register('./sw.js')); }
+
+const PASSWORD='COMI1234';
+const $=q=>document.querySelector(q);
+function toast(m){const t=$('#toast');t.textContent=m;t.classList.remove('hidden');setTimeout(()=>t.classList.add('hidden'),1600);}
+function setTab(tab){['home','giro','riepilogo','storico','assort','export'].forEach(id=>document.getElementById(id).classList.toggle('hidden',id!==tab)); if(tab==='riepilogo') renderRiepilogo(); if(tab==='storico') renderStorico(); if(tab==='assort') renderAssort();}
+function nowStr(){const d=new Date();const pad=n=>String(n).padStart(2,'0');return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`;}
+function updateBadge(){ $('#sessionBadge').textContent = currentSession ? currentSession.name : 'nessun giro'; }
+function pad2(n){return String(n).padStart(2,'0')}
+
+// Firebase
+let app, db, fb;
+let PRODUCTS=[]; // live from Firestore
+let unsubscribeProducts=null;
+let unsubscribeRecords=null;
+let recCache=[]; // records for current session (snapshot)
+
+let currentIndex=0;
+let currentSession=null;
+
+window.addEventListener('DOMContentLoaded', async () => {
+  // Wait until firebase scripts are loaded
+  const waitFirebase = ()=> new Promise(r=> {
+    const check = ()=> (window.firebase && window.FIREBASE_CONFIG) ? r() : setTimeout(check, 50);
+    check();
+  });
+  await waitFirebase();
+
+  fb = firebase;
+  app = fb.initializeApp(window.FIREBASE_CONFIG);
+  db = fb.firestore.getFirestore(app);
+
+  // Offline persistence
+  fb.firestore.enableIndexedDbPersistence(db).catch(err=>{
+    console.warn('Persistence error', err.code);
+  });
+
+  // ORG ID
+  const orgInput = $('#orgId');
+  orgInput.value = window.ORG_ID || localStorage.getItem('orgId') || 'default';
+  $('#saveOrg').onclick = () => {
+    const v = orgInput.value.trim() || 'default';
+    localStorage.setItem('orgId', v);
+    window.ORG_ID = v;
+    toast('ID salvato: '+v);
+    reloadProductsListener();
+    renderStorico();
+  };
+
+  // Listeners
+  reloadProductsListener();
+
+  // UI wiring
+  document.querySelectorAll('nav.bottom button').forEach(b=>b.onclick=()=>setTab(b.getAttribute('data-tab')));
+  $('#btnNew').onclick=newSession;
+  $('#btnContinue').onclick=continueSession;
+  $('#btnSessions').onclick=()=>setTab('storico');
+  $('#btnAssort').onclick=()=>setTab('assort');
+  $('#search').addEventListener('input',renderProductList);
+  $('#famFilter').addEventListener('change',()=>{renderProductList();refreshGiro();});
+  $('#btnNormal').onclick=()=>$('#sasBlock').classList.add('hidden');
+  document.querySelector('.btn-sas').onclick=()=>$('#sasBlock').classList.remove('hidden');
+  $('#btnPrev').onclick=()=>{const prods=activeProducts().filter(p=>!$('#famFilter').value||p.tipo===$('#famFilter').value);if(currentIndex>0){currentIndex--;refreshGiro();}};
+  $('#btnNext').onclick=()=>{const prods=activeProducts().filter(p=>!$('#famFilter').value||p.tipo===$('#famFilter').value);if(currentIndex<prods.length-1){currentIndex++;refreshGiro();}};
+  $('#btnSave').onclick=saveMovement;
+  document.querySelectorAll('.calc button').forEach(b=>b.onclick=()=>calcPress(b.getAttribute('data-k')));
+  $('#btnSendToQty').onclick=()=>{const v=parseFloat(calcExpr);if(!isNaN(v)){$('#qty').value=v;toast('Quantità aggiornata');}};
+  $('#btnXLSX').onclick=exportXLSX;
+  $('#btnShare').onclick=shareXLSX;
+  $('#btnSendEmail').onclick=sendEmail;
+  $('#btnSeed').onclick=seedProductsIfEmpty;
+
+  renderFamFilter();
+  setTab('home');
+  updateBadge();
+
+  // Try pick last session
+  const last = localStorage.getItem('lastSessionId');
+  if(last){ const sRef = fb.firestore.doc(db, 'sessions', last); const sSnap = await fb.firestore.getDoc(sRef).catch(()=>null); if(sSnap && sSnap.exists()){ currentSession = {id:sSnap.id, ...sSnap.data()}; updateBadge(); } }
+});
+
+function collectionOrg(name){
+  return fb.firestore.query(
+    fb.firestore.collection(db, name),
+    fb.firestore.where('org','==', window.ORG_ID || 'default')
+  );
+}
+
+// Products
+function reloadProductsListener(){
+  if(unsubscribeProducts) unsubscribeProducts();
+  unsubscribeProducts = fb.firestore.onSnapshot(
+    collectionOrg('products'),
+    snap=>{
+      PRODUCTS = snap.docs.map(d=>({id:d.id, ...d.data()})).sort((a,b)=>a.name.localeCompare(b.name));
+      renderFamFilter();
+      renderProductList();
+      if(!currentSession) return;
+      if(unsubscribeRecords) subscribeRecords(currentSession.id); // rebind if filtering needs names
+    }
+  );
+}
+
+function activeProducts(){ return PRODUCTS.filter(p=>p.active!==false); }
+function productMatches(p,term){term=(term||'').toLowerCase();return !term||p.name.toLowerCase().includes(term)||(p.codice||'').toLowerCase().includes(term)}
+function families(){const set=new Set(PRODUCTS.map(p=>(p.tipo||'').trim()).filter(Boolean));return [...set].sort();}
+function renderFamFilter(){const sel=$('#famFilter');sel.innerHTML='<option value="">Tutte</option>';for(const f of families()){const o=document.createElement('option');o.value=f;o.textContent=f;sel.appendChild(o);}const af=$('#assFam');if(af){af.innerHTML='<option value="">Tutte le famiglie</option>';for(const f of families()){const o=document.createElement('option');o.value=f;o.textContent=f;af.appendChild(o);}}}
+async function renderProductList(){const list=$('#productList');list.innerHTML='';const term=$('#search').value;const fam=$('#famFilter').value;const prods=activeProducts().filter(p=>productMatches(p,term)).filter(p=>!fam||p.tipo===fam);const recs=recCache;for(const p of prods){const card=document.createElement('div');card.className='card';const movs=recs.filter(r=>r.productId===p.id);const tag=movs.length?`<div class="badge">Movimenti: ${movs.length}</div>`:'';card.innerHTML=`<div class="row" style="align-items:center"><div style="flex:2"><div class="product-name">${p.name}</div><div class="muted">Famiglia: ${p.tipo||'—'} • UM ${p.um||'kg'} ${p.codice?('• cod '+p.codice):''}</div>${tag}</div><div style="flex:1"><button class="btn btn-primary">✍️ Segna</button></div></div>`;card.querySelector('button').onclick=()=>openOnProduct(p.id);list.appendChild(card);}}
+async function seedProductsIfEmpty(){const qs = await fb.firestore.getDocs(collectionOrg('products'));if(qs.size>0){toast('Assortimento già presente');return;}const resp=await fetch('./products.json').catch(()=>null);if(!resp){toast('products.json non trovato');return;}const arr=await resp.json();let count=0;for(const p of arr){const id = p.codice ? p.codice.toString() : ('P'+Date.now()+Math.random().toString(36).slice(2));await fb.firestore.setDoc(fb.firestore.doc(db,'products',id),{...p, org:window.ORG_ID||'default', id});count++;}toast('Importati '+count+' prodotti');}
+
+// Sessions
+function newSessionId(){const d=new Date();return `S${d.getFullYear()}${pad2(d.getMonth()+1)}${pad2(d.getDate())}-${pad2(d.getHours())}${pad2(d.getMinutes())}`;}
+async function newSession(){const id=newSessionId();const s={id,dateISO:new Date().toISOString(),status:'open',name:`Giro scadenze ${nowStr()}`,org:window.ORG_ID||'default'};await fb.firestore.setDoc(fb.firestore.doc(db,'sessions',id),s);currentSession=s;localStorage.setItem('lastSessionId', id);updateBadge();openFirstProduct();subscribeRecords(id);toast('Nuovo giro creato');}
+async function continueSession(){const q=fb.firestore.query(fb.firestore.collection(db,'sessions'), fb.firestore.where('org','==',window.ORG_ID||'default'), fb.firestore.orderBy('dateISO','desc'), fb.firestore.limit(1));const snap=await fb.firestore.getDocs(q);if(snap.empty){toast('Nessun giro salvato');return;}const d=snap.docs[0];currentSession={id:d.id, ...d.data()};localStorage.setItem('lastSessionId', d.id);updateBadge();setTab('giro');openFirstProduct();subscribeRecords(d.id);}
+async function closeSession(id){const ref=fb.firestore.doc(db,'sessions',id);await fb.firestore.updateDoc(ref,{status:'closed'});if(currentSession&&currentSession.id===id){currentSession.status='closed';updateBadge();}renderStorico();}
+async function reopenSession(id){const ref=fb.firestore.doc(db,'sessions',id);await fb.firestore.updateDoc(ref,{status:'open'});const sDoc=await fb.firestore.getDoc(ref);currentSession={id:sDoc.id, ...sDoc.data()};updateBadge();setTab('giro');openFirstProduct();subscribeRecords(id);}
+async function deleteSessionDeep(id){const pass = prompt('Password per eliminare?');if(pass!==PASSWORD){toast('Password errata');return;}const recsRef = fb.firestore.collection(db,'sessions',id,'records');const snap=await fb.firestore.getDocs(recsRef);const batchSize = snap.size;for(const docSnap of snap.docs){await fb.firestore.deleteDoc(docSnap.ref);}await fb.firestore.deleteDoc(fb.firestore.doc(db,'sessions',id));if(currentSession&&currentSession.id===id){currentSession=null;localStorage.removeItem('lastSessionId');updateBadge();}toast('Giro eliminato');renderStorico();}
+
+// Records snapshot for current session
+function subscribeRecords(sessionId){
+  if(unsubscribeRecords) unsubscribeRecords();
+  const q = fb.firestore.query(fb.firestore.collection(db,'sessions',sessionId,'records'), fb.firestore.orderBy('ts','asc'));
+  unsubscribeRecords = fb.firestore.onSnapshot(q, snap=>{
+    recCache = snap.docs.map(d=>({id:d.id, ...d.data()}));
+    renderMovList();
+    renderRiepilogo();
+    renderProductList();
+  });
+}
+
+// Giro navigation
+function openFirstProduct(){const prods=activeProducts();currentIndex=0;if(prods.length){openOnProduct(prods[0].id);}}
+function openOnProduct(id){const prods=activeProducts().filter(p=>!$('#famFilter').value||p.tipo===$('#famFilter').value);const idx=prods.findIndex(p=>p.id===id || p.codice===id);if(idx<0){toast('Prodotto non trovato o non attivo');return;}currentIndex=idx;setTab('giro');refreshGiro();}
+function refreshGiro(){const prods=activeProducts().filter(p=>!$('#famFilter').value||p.tipo===$('#famFilter').value);const p=prods[currentIndex];if(!p)return;$('#pName').textContent=p.name;$('#pUM').textContent=p.um||'kg';$('#pTipo').textContent=p.tipo?('Famiglia: '+p.tipo):'';$('#um').value=p.um||'kg';$('#qty').value='0';$('#notes').value='';$('#sasBlock').classList.add('hidden');renderMovList();}
+function recordsForCurrentProduct(){if(!currentSession)return [];const prods=activeProducts().filter(x=>!$('#famFilter').value||x.tipo===$('#famFilter').value);const p=prods[currentIndex];return recCache.filter(r=>r.productId===p.id);}
+function renderMovList(){if(!currentSession){$('#movList').innerHTML='<span class="muted">Nessun giro attivo</span>';return;}const recs=recordsForCurrentProduct();const div=$('#movList');if(!recs.length){div.innerHTML='<span class="muted">Nessun movimento per questo prodotto</span>';return;}const table=document.createElement('table');table.innerHTML='<thead><tr><th>Tipo</th><th>Q.tà</th><th>UM</th><th>Data SAS</th><th>Note</th><th>Ora</th><th></th></tr></thead>';const tb=document.createElement('tbody');for(const r of recs){const tr=document.createElement('tr');tr.innerHTML=`<td>${r.type==='SAS'?'SAS':'Normale'}</td><td>${r.qty}</td><td>${r.um||'kg'}</td><td>${r.sasDate||''}</td><td>${r.notes||''}</td><td>${new Date(r.ts).toLocaleTimeString()}</td><td><button data-id="${r.id}" class="edit">✏️</button></td>`;tb.appendChild(tr);}table.appendChild(tb);div.innerHTML='';div.appendChild(table);div.querySelectorAll('button.edit').forEach(b=>b.onclick=()=>openEdit(b.getAttribute('data-id')));}
+
+// Save movement
+async function saveMovement(){if(!currentSession){await newSession();}const prods=activeProducts().filter(x=>!$('#famFilter').value||x.tipo===$('#famFilter').value);const p=prods[currentIndex];const isSAS=!$('#sasBlock').classList.contains('hidden');const qty=parseFloat($('#qty').value||'0');if(isNaN(qty)){toast('Quantità non valida');return;}const rec={productId:p.id,productName:p.name,qty,um:($('#um').value||'kg'),type:isSAS?'SAS':'NORMAL',sasDate:isSAS?($('#sasDate').value||null):null,notes:($('#notes').value||''),ts:Date.now(),org:window.ORG_ID||'default'};await fb.firestore.addDoc(fb.firestore.collection(db,'sessions',currentSession.id,'records'),rec);toast('Movimento salvato');}
+
+// Edit modal
+let editRecordId=null;
+function showModal(s){document.getElementById('modal').classList.toggle('hidden',!s);}
+async function openEdit(id){editRecordId=id;const rRef = fb.firestore.doc(db,'sessions',currentSession.id,'records',id);const snap=await fb.firestore.getDoc(rRef);if(!snap.exists()){toast('Record non trovato');return;}const r=snap.data();document.querySelectorAll('input[name=mtype]').forEach(el=>el.checked=(el.value===(r.type||'NORMAL')));document.getElementById('m_qty').value=r.qty;document.getElementById('m_um').value=r.um||'kg';document.getElementById('m_notes').value=r.notes||'';document.getElementById('m_sasDate').value=r.sasDate||'';document.getElementById('m_sas_wrap').classList.toggle('hidden',(r.type!=='SAS'));showModal(true);}
+document.querySelectorAll('input[name=mtype]').forEach(el=>el.addEventListener('change',()=>{document.getElementById('m_sas_wrap').classList.toggle('hidden',document.querySelector('input[name=mtype]:checked').value!=='SAS')}));
+document.getElementById('m_close').onclick=()=>showModal(false);
+document.getElementById('m_delete').onclick=async()=>{if(!editRecordId)return;const rRef = fb.firestore.doc(db,'sessions',currentSession.id,'records',editRecordId);await fb.firestore.deleteDoc(rRef);showModal(false);toast('Movimento eliminato');}
+document.getElementById('m_save').onclick=async()=>{if(!editRecordId)return;const rRef = fb.firestore.doc(db,'sessions',currentSession.id,'records',editRecordId);const type=document.querySelector('input[name=mtype]:checked').value;const qty=parseFloat(document.getElementById('m_qty').value||'0');await fb.firestore.updateDoc(rRef,{qty,um:(document.getElementById('m_um').value||'kg'),type,sasDate:(type==='SAS')?(document.getElementById('m_sasDate').value||null):null,notes:(document.getElementById('m_notes').value||'')});showModal(false);toast('Modifica salvata');}
+
+// Riepilogo
+function renderRiepilogo(){if(!currentSession){$('#summaryStats').textContent='Nessun giro attivo';$('#summaryTable').innerHTML='';return;}const recs=recCache;const tot=recs.length;const sas=recs.filter(r=>r.type==='SAS').length;const norm=tot-sas;$('#summaryStats').textContent=`${currentSession.name} • Movimenti: ${tot} • Normali: ${norm} • SAS: ${sas}`;const map=new Map();for(const r of recs){if(!map.has(r.productId))map.set(r.productId,{name:r.productName,normal:0,sas:0,firstSAS:null});const a=map.get(r.productId);if(r.type==='SAS'){a.sas+=(+r.qty)||0;a.firstSAS=a.firstSAS||r.sasDate;}else{a.normal+=(+r.qty)||0;}}const rows=[...map.values()].sort((a,b)=>a.name.localeCompare(b.name));const table=document.createElement('table');table.innerHTML='<thead><tr><th>Prodotto</th><th>Normale</th><th>SAS</th><th>Prima scadenza SAS</th></tr></thead>';const tb=document.createElement('tbody');for(const r of rows){const tr=document.createElement('tr');tr.innerHTML=`<td>${r.name}</td><td>${r.normal}</td><td>${r.sas}</td><td>${r.firstSAS||''}</td>`;tb.appendChild(tr);}table.appendChild(tb);$('#summaryTable').innerHTML='';$('#summaryTable').appendChild(table);}
+
+// Storico
+async function renderStorico(){const list=$('#sessionList');list.innerHTML='';const q=fb.firestore.query(fb.firestore.collection(db,'sessions'), fb.firestore.where('org','==',window.ORG_ID||'default'), fb.firestore.orderBy('dateISO','desc'));const snap=await fb.firestore.getDocs(q);if(snap.empty){list.innerHTML='<span class="muted">Nessun giro salvato</span>';return;}for(const d of snap.docs){const s={id:d.id, ...d.data()};const recsSnap=await fb.firestore.getDocs(fb.firestore.collection(db,'sessions',s.id,'records'));const card=document.createElement('div');card.className='card';card.innerHTML=`<div class="row" style="align-items:center"><div style="flex:2"><div><b>${s.name}</b> <span class="pill">${s.status}</span></div><div class="muted">${new Date(s.dateISO).toLocaleString()} • Movimenti: ${recsSnap.size}</div></div><div style="flex:1"><button class="btn btn-primary">Apri</button>${s.status==='open'?'<button class="btn btn-danger">Chiudi</button>':'<button class="btn btn-ok">Riapri</button>'}<button class="btn btn-danger">Elimina</button></div></div>`;const [btnOpen,btnState,btnDel]=card.querySelectorAll('button');btnOpen.onclick=()=>{currentSession=s;localStorage.setItem('lastSessionId', s.id);updateBadge();setTab('riepilogo');subscribeRecords(s.id);};btnState.onclick=()=>{if(s.status==='open')closeSession(s.id);else reopenSession(s.id);};btnDel.onclick=()=>deleteSessionDeep(s.id);list.appendChild(card);}}
+
+// Assortimento render + CRUD (toggle active, delete)
+function renderAssort(){const term=($('#assSearch').value||'').toLowerCase();const fam=$('#assFam')?.value||'';const wrap=$('#assTable');const table=document.createElement('table');table.innerHTML='<thead><tr><th>Attivo</th><th>Nome</th><th>UM</th><th>Codice</th><th>Famiglia</th><th></th></tr></thead>';const tb=document.createElement('tbody');for(const p of PRODUCTS){if(fam&&p.tipo!==fam)continue;if(term&&!(p.name.toLowerCase().includes(term)||(p.codice||'').toLowerCase().includes(term)))continue;const tr=document.createElement('tr');const active=p.active!==false;tr.innerHTML=\`<td><div class="switch \${active?'active':''}" data-id="\${p.id}" data-act="\${active?'1':'0'}"></div></td><td>\${p.name}</td><td>\${p.um||'kg'}</td><td>\${p.codice||''}</td><td>\${p.tipo||''}</td><td><button class="btn btn-danger" data-del="\${p.id}">🗑️</button></td>\`;tb.appendChild(tr);}table.appendChild(tb);wrap.innerHTML='';wrap.appendChild(table);wrap.querySelectorAll('.switch').forEach(sw=>{sw.onclick=async()=>{const id=sw.getAttribute('data-id');const p=PRODUCTS.find(x=>x.id===id);if(!p)return;const newAct=!(p.active!==false);await fb.firestore.updateDoc(fb.firestore.doc(db,'products',id),{active:newAct});toast(newAct?'Attivato':'Disattivato');};});wrap.querySelectorAll('button[data-del]').forEach(btn=>{btn.onclick=async()=>{const id=btn.getAttribute('data-del');const p=PRODUCTS.find(x=>x.id===id);if(!p)return;if(!confirm('Eliminare definitivamente questo prodotto?'))return;await fb.firestore.deleteDoc(fb.firestore.doc(db,'products',id));toast('Prodotto eliminato');};});}
+$('#assSearch').addEventListener('input',renderAssort);document.body.addEventListener('change',e=>{if(e.target&&e.target.id==='assFam')renderAssort();});
+$('#npSave').onclick=async()=>{const name=$('#npName').value.trim();if(!name){toast('Nome obbligatorio');return;}const id = ($('#npCode').value||'P'+Date.now());const prod={id,name,um:($('#npUM').value||'kg'),codice:($('#npCode').value||''),barcode:($('#npBarcode').value||''),tipo:($('#npTipo').value||''),active:true,org:window.ORG_ID||'default'};await fb.firestore.setDoc(fb.firestore.doc(db,'products',id),prod);$('#npName').value='';$('#npUM').value='kg';$('#npCode').value='';$('#npBarcode').value='';$('#npTipo').value='';toast('Prodotto aggiunto');};
+
+// Excel
+async function buildWorkbook(sid){sid=sid||(currentSession&&currentSession.id);if(!sid)return null;const sDoc=await fb.firestore.getDoc(fb.firestore.doc(db,'sessions',sid));if(!sDoc.exists())return null;const s=sDoc.data();const recsSnap=await fb.firestore.getDocs(fb.firestore.collection(db,'sessions',sid,'records'));const recs=recsSnap.docs.map(d=>d.data());const allRows=[['Sessione','Data','Prodotto','Quantità','UM','Tipo','Data SAS','Note','Ora','Codice']];const sasRows=[['Sessione','Data','Prodotto','Quantità','UM','Data SAS','Note','Codice']];const agg=new Map();for(const e of recs){const prod=PRODUCTS.find(p=>p.id===e.productId)||{};allRows.push([s.name,new Date(s.dateISO).toLocaleString(),e.productName,e.qty,e.um||'kg',e.type==='SAS'?'SAS':'Normale',e.sasDate||'',e.notes||'',new Date(e.ts).toLocaleTimeString(),prod.codice||'']);if(e.type==='SAS')sasRows.push([s.name,new Date(s.dateISO).toLocaleString(),e.productName,e.qty,e.um||'kg',e.sasDate||'',e.notes||'',prod.codice||'']);if(!agg.has(e.productName))agg.set(e.productName,{norm:0,sas:0,firstSAS:null,codice:prod.codice||''});const a=agg.get(e.productName);if(e.type==='SAS'){a.sas+=(+e.qty)||0;a.firstSAS=a.firstSAS||e.sasDate;}else{a.norm+=(+e.qty)||0;}}const rie=[['Prodotto','Codice','Normale','SAS','Prima scadenza SAS']];for(const [name,a] of [...agg.entries()].sort((x,y)=>x[0].localeCompare(y[0]))){rie.push([name,a.codice,a.norm,a.sas,a.firstSAS||'']);}const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(allRows),'Inventario');XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(sasRows),'Solo SAS');XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(rie),'Riepilogo');return wb;}
+async function exportXLSX(){const wb=await buildWorkbook();if(!wb){toast('Nessun giro');return;}const fname=`${(currentSession&&currentSession.name)||'giro'}.xlsx`.replace(/[:]/g,'').replace(/\s+/g,'_');XLSX.writeFile(wb,fname);return fname;}
+async function shareXLSX(){if(!currentSession){toast('Nessun giro');return;}const wb=await buildWorkbook();const ab=XLSX.write(wb,{bookType:'xlsx',type:'array'});const file=new File([ab],`${(currentSession&&currentSession.name)||'giro'}.xlsx`,{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});if(navigator.share&&navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:'Inventario Pescheria',text:currentSession.name});}else{const url=URL.createObjectURL(new Blob([ab]));const a=document.createElement('a');a.href=url;a.download=file.name;a.click();URL.revokeObjectURL(url);toast('File scaricato');}}
+
+// EmailJS
+async function sendEmail(){if(!currentSession){toast('Nessun giro');return;}const to=$('#emailTo').value.trim();if(!to){toast('Inserisci email destinatario');return;}const user=$('#emailjsUser').value.trim(),svc=$('#emailjsService').value.trim(),tpl=$('#emailjsTemplate').value.trim();if(!user||!svc||!tpl){toast('Config EmailJS mancante');return;}emailjs.init(user);const wb=await buildWorkbook();const b64=XLSX.write(wb,{bookType:'xlsx',type:'base64'});try{await emailjs.send(svc,tpl,{to_email:to,from_name:($('#emailFromName').value||'Pescheria'),subject:currentSession.name,message:'In allegato il file Excel del giro.',attachment_name:`${(currentSession&&currentSession.name)||'giro'}.xlsx`,attachment:`data:application/vnd.openxmlformats-officedocument.spreadsheetml.sheet;base64,${b64}`});toast('Email inviata');}catch(e){console.error(e);toast('Errore invio email');}}
+
+// Calculator
+let calcExpr='0';function calcUpdate(){ $('#calcDisplay').value=calcExpr; }function calcPress(k){if(k==='C'){calcExpr='0';}else if(k==='del'){calcExpr=(calcExpr.length>1?calcExpr.slice(0,-1):'0');}else if(k==='='){try{const r=Function('return('+calcExpr+')')();calcExpr=String(r);}catch{toast('Errore calcolo');}}else{if(calcExpr==='0'&&/[0-9.]/.test(k))calcExpr=k;else calcExpr+=k;}calcUpdate();}
+</script>
+</body>
+</html>

@@ -1,0 +1,524 @@
+[
+  {
+    "id": "P1",
+    "name": "BRANZINO ALL.  300/400 g     F",
+    "um": "kg",
+    "barcode": "",
+    "tipo": "Allevamento",
+    "codice": "390",
+    "active": true
+  },
+  {
+    "id": "P2",
+    "name": "BRANZINO(ALL.TUR) 400/600 g  F",
+    "um": "kg",
+    "barcode": "",
+    "tipo": "Allevamento",
+    "codice": "83219",
+    "active": true
+  },
+  {
+    "id": "P3",
+    "name": "BRANZINO ALL. TURCHIA 300/400",
+    "um": "kg",
+    "barcode": "",
+    "tipo": "Allevamento",
+    "codice": "83218",
+    "active": true
+  },
+  {
+    "id": "P4",
+    "name": "BRANZINO ALL. SPAGNA 400/600",
+    "um": "kg",
+    "barcode": "",
+    "tipo": "Allevamento",
+    "codice": "85960",
+    "active": true
+  },
+  {
+    "id": "P5",
+    "name": "BRANZINO ALL. 200/300",
+    "um": "kg",
+    "barcode": "",
+    "tipo": "Allevamento",
+    "codice": "41208",
+    "active": true
+  },
+  {
+    "id": "P6",
+    "name": "BRANZINO EVIS. 200/300",
+    "um": "kg",
+    "barcode": "",
+    "tipo": "Allevamento",
+    "codice": "80714",
+    "active": true
+  },
+  {
+    "id": "P7",
+    "name": "BRANZINO ALL.  400/600 g     F",
+    "um": "kg",
+    "barcode": "",
+    "tipo": "Allevamento",
+    "codice": "5874",
+    "active": true
+  },
+  {
+    "id": "P8",
+    "name": "BRANZINO ALL. 1000/1500 g  KEFA",
+    "um": "kg",
+    "barcode": "",
+    "tipo": "Allevamento",
+    "codice": "80752",
+    "active": true
+  },
+  {
+    "id": "P9",
+    "name": "BRANZINO ALL. TURCHIA 1000/1500",
+    "um": "kg",
+    "barcode": "",
+    "tipo": "Allevamento",
+    "codice": "84297",
+    "active": true
+  },
+  {
+    "id": "P10",
+    "name": "BRANZINO SPINATO 4/6",
+    "um": "kg",
+    "barcode": "",
+    "tipo": "Allevamento",
+    "codice": "80711",
+    "active": true
+  },
+  {
+    "id": "P11",
+    "name": "BRANZINO ALL.  600/800 g     F",
+    "um": "kg",
+    "barcode": "",
+    "tipo": "Allevamento",
+    "codice": "5351",
+    "active": true
+  },
+  {
+    "id": "P12",
+    "name": "BRANZINO(ALL.ESP) 600/800 g  F",
+    "um": "kg",
+    "barcode": "",
+    "tipo": "Allevamento",
+    "codice": "85325",
+    "active": true
+  },
+  {
+    "id": "P13",
+    "name": "BRANZINI 800-1000 CROAZIA",
+    "um": "kg",
+    "barcode": "",
+    "tipo": "Allevamento",
+    "codice": "85326",
+    "active": true
+  },
+  {
+    "id": "P14",
+    "name": "BRANZINO(ALL. SP 3500/4500)",
+    "um": "kg",
+    "barcode": "",
+    "tipo": "Allevamento",
+    "codice": "87490",
+    "active": true
+  },
+  {
+    "id": "P15",
+    "name": "BRANZINO(ALL.ESP)1900/2500 g F",
+    "um": "kg",
+    "barcode": "",
+    "tipo": "Allevamento",
+    "codice": "84330",
+    "active": true
+  },
+  {
+    "id": "P16",
+    "name": "BRANZINO ALL.  800/1000 g    F",
+    "um": "kg",
+    "barcode": "",
+    "tipo": "Allevamento",
+    "codice": "5875",
+    "active": true
+  },
+  {
+    "id": "P17",
+    "name": "BRANZINO(ALL.ESP)1400/1800 g F",
+    "um": "kg",
+    "barcode": "",
+    "tipo": "Allevamento",
+    "codice": "87654",
+    "active": true
+  },
+  {
+    "id": "P18",
+    "name": "BRANZINO(ALL.ESP)1100/1600 g F",
+    "um": "kg",
+    "barcode": "",
+    "tipo": "Allevamento",
+    "codice": "84328",
+    "active": true
+  },
+  {
+    "id": "P19",
+    "name": "BRANZINO(ALL.HRV)1000/1500 g F",
+    "um": "kg",
+    "barcode": "",
+    "tipo": "Allevamento",
+    "codice": "85327",
+    "active": true
+  },
+  {
+    "id": "P20",
+    "name": "BRANZINO ALL. 1500/2000 g    F",
+    "um": "kg",
+    "barcode": "",
+    "tipo": "Allevamento",
+    "codice": "80753",
+    "active": true
+  },
+  {
+    "id": "P21",
+    "name": "BRANZINO ALL.  2000 g +   TURCHIA    F",
+    "um": "kg",
+    "barcode": "",
+    "tipo": "Allevamento",
+    "codice": "47656",
+    "active": true
+  },
+  {
+    "id": "P22",
+    "name": "ORATA EVIS. 200/300",
+    "um": "kg",
+    "barcode": "",
+    "tipo": "Allevamento",
+    "codice": "80732",
+    "active": true
+  },
+  {
+    "id": "P23",
+    "name": "ORATA ALL.  300/400 g        F",
+    "um": "kg",
+    "barcode": "",
+    "tipo": "Allevamento",
+    "codice": "5306",
+    "active": true
+  },
+  {
+    "id": "P24",
+    "name": "ORATA ALL. TUR. 400/600",
+    "um": "kg",
+    "barcode": "",
+    "tipo": "Allevamento",
+    "codice": "83223",
+    "active": true
+  },
+  {
+    "id": "P25",
+    "name": "ORATA ALL.  400/600 g        F",
+    "um": "kg",
+    "barcode": "",
+    "tipo": "Allevamento",
+    "codice": "34217",
+    "active": true
+  },
+  {
+    "id": "P26",
+    "name": "ORATA ALL. CROAZIA  800/1000",
+    "um": "kg",
+    "barcode": "",
+    "tipo": "Allevamento",
+    "codice": "42679",
+    "active": true
+  },
+  {
+    "id": "P27",
+    "name": "ORATA SPINATA 400/600",
+    "um": "kg",
+    "barcode": "",
+    "tipo": "Allevamento",
+    "codice": "80729",
+    "active": true
+  },
+  {
+    "id": "P28",
+    "name": "ORATA ALL. TURCHIA 600/800",
+    "um": "kg",
+    "barcode": "",
+    "tipo": "Allevamento",
+    "codice": "83224",
+    "active": true
+  },
+  {
+    "id": "P29",
+    "name": "ORATA ALL. TURCHIA 200/300",
+    "um": "kg",
+    "barcode": "",
+    "tipo": "Allevamento",
+    "codice": "83221",
+    "active": true
+  },
+  {
+    "id": "P30",
+    "name": "ORATA ALL.  600/800 g        F",
+    "um": "kg",
+    "barcode": "",
+    "tipo": "Allevamento",
+    "codice": "470",
+    "active": true
+  },
+  {
+    "id": "P31",
+    "name": "ORATA ALL. 1000/1500 g       F",
+    "um": "kg",
+    "barcode": "",
+    "tipo": "Allevamento",
+    "codice": "81061",
+    "active": true
+  },
+  {
+    "id": "P32",
+    "name": "ALGA LATTUGA DI MARE SALATA1kg",
+    "um": "kg",
+    "barcode": "",
+    "tipo": "Frutti di mare",
+    "codice": "83974",
+    "active": true
+  },
+  {
+    "id": "P33",
+    "name": "ALGA KOMBU REALE SALATA 1 kg",
+    "um": "kg",
+    "barcode": "",
+    "tipo": "Frutti di mare",
+    "codice": "83492",
+    "active": true
+  },
+  {
+    "id": "P34",
+    "name": "ALGA NORI SALATA 1 kg",
+    "um": "kg",
+    "barcode": "",
+    "tipo": "Frutti di mare",
+    "codice": "83493",
+    "active": true
+  },
+  {
+    "id": "P35",
+    "name": "ALGA WAKAME 1 kg",
+    "um": "kg",
+    "barcode": "",
+    "tipo": "Frutti di mare",
+    "codice": "83977",
+    "active": true
+  },
+  {
+    "id": "P36",
+    "name": "BUCCINE COTTE                F",
+    "um": "kg",
+    "barcode": "",
+    "tipo": "Frutti di mare",
+    "codice": "82779",
+    "active": true
+  },
+  {
+    "id": "P37",
+    "name": "CAPP. 1/2 GUSCIO ATL.",
+    "um": "kg",
+    "barcode": "",
+    "tipo": "Frutti di mare",
+    "codice": "85556",
+    "active": true
+  },
+  {
+    "id": "P38",
+    "name": "CANOLICCHI",
+    "um": "kg",
+    "barcode": "",
+    "tipo": "Frutti di mare",
+    "codice": "81111",
+    "active": true
+  },
+  {
+    "id": "P39",
+    "name": "COZZE ARBOREA",
+    "um": "kg",
+    "barcode": "",
+    "tipo": "Frutti di mare",
+    "codice": "83311",
+    "active": true
+  },
+  {
+    "id": "P40",
+    "name": "COZZE ESTERO SBISSATA",
+    "um": "kg",
+    "barcode": "",
+    "tipo": "Frutti di mare",
+    "codice": "81074",
+    "active": true
+  },
+  {
+    "id": "P41",
+    "name": "COZZE EXTRA",
+    "um": "kg",
+    "barcode": "",
+    "tipo": "Frutti di mare",
+    "codice": "46798",
+    "active": true
+  },
+  {
+    "id": "P42",
+    "name": "COZZE INTERE PAST. S/V 1 kg  F",
+    "um": "kg",
+    "barcode": "",
+    "tipo": "Frutti di mare",
+    "codice": "68436",
+    "active": true
+  },
+  {
+    "id": "P43",
+    "name": "SALMERINO ALPINO SPINATO",
+    "um": "kg",
+    "barcode": "",
+    "tipo": "Pesce d'acqua dolce intero e lavorato",
+    "codice": "84508",
+    "active": true
+  },
+  {
+    "id": "P44",
+    "name": "FIL.TROTA SALM.",
+    "um": "kg",
+    "barcode": "",
+    "tipo": "Pesce d'acqua dolce intero e lavorato",
+    "codice": "2654",
+    "active": true
+  },
+  {
+    "id": "P45",
+    "name": "TROTA SALM. SPINATA",
+    "um": "kg",
+    "barcode": "",
+    "tipo": "Pesce d'acqua dolce intero e lavorato",
+    "codice": "80738",
+    "active": true
+  },
+  {
+    "id": "P46",
+    "name": "TROTA IRIDEA SALM. GRANDE",
+    "um": "kg",
+    "barcode": "",
+    "tipo": "Pesce d'acqua dolce intero e lavorato",
+    "codice": "80673",
+    "active": true
+  },
+  {
+    "id": "P47",
+    "name": "ACQUA DI MARE MARENTIA 20 L",
+    "um": "kg",
+    "barcode": "",
+    "tipo": "Lavorato",
+    "codice": "635558",
+    "active": true
+  },
+  {
+    "id": "P48",
+    "name": "ACQUA DI MARE 5 LT",
+    "um": "kg",
+    "barcode": "",
+    "tipo": "Lavorato",
+    "codice": "634958",
+    "active": true
+  },
+  {
+    "id": "P49",
+    "name": "ANELLI TOTANO GIG.SALAM.DEC",
+    "um": "kg",
+    "barcode": "",
+    "tipo": "Lavorato",
+    "codice": "42682",
+    "active": true
+  },
+  {
+    "id": "P50",
+    "name": "CALAM.PAT.C4 SPELL.ARRIC.DEC.",
+    "um": "kg",
+    "barcode": "",
+    "tipo": "Lavorato",
+    "codice": "85140",
+    "active": true
+  },
+  {
+    "id": "P51",
+    "name": "BISTECCHE TOTANO",
+    "um": "kg",
+    "barcode": "",
+    "tipo": "Lavorato",
+    "codice": "81168",
+    "active": true
+  },
+  {
+    "id": "P52",
+    "name": "ACCIUGA/ALICE(ESTERO)        F",
+    "um": "kg",
+    "barcode": "",
+    "tipo": "Pescato",
+    "codice": "43532",
+    "active": true
+  },
+  {
+    "id": "P53",
+    "name": "ACCIUGA/ALICE(ITA)           F",
+    "um": "kg",
+    "barcode": "",
+    "tipo": "Pescato",
+    "codice": "519",
+    "active": true
+  },
+  {
+    "id": "P54",
+    "name": "BRANZINO 1/2 PESC. ATL.",
+    "um": "kg",
+    "barcode": "",
+    "tipo": "Pescato",
+    "codice": "80642",
+    "active": true
+  },
+  {
+    "id": "P55",
+    "name": "BERICE ATL. 800/1000",
+    "um": "kg",
+    "barcode": "",
+    "tipo": "Pescato",
+    "codice": "6183",
+    "active": true
+  },
+  {
+    "id": "P56",
+    "name": "GALLINELLA 2/3",
+    "um": "kg",
+    "barcode": "",
+    "tipo": "Pescato",
+    "codice": "50595",
+    "active": true
+  },
+  {
+    "id": "P57",
+    "name": "GALLINELLA 1/2",
+    "um": "kg",
+    "barcode": "",
+    "tipo": "Pescato",
+    "codice": "50594",
+    "active": true
+  },
+  {
+    "id": "P58",
+    "name": "GRANCHIO BLU'",
+    "um": "kg",
+    "barcode": "",
+    "tipo": "Pescato",
+    "codice": "83310",
+    "active": true
+  }
+]
